@@ -12,10 +12,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Compilar APK
-        uses: ArtemSBulgakov/buildozer-action@v1
-        with:
-          buildozer_version: stable
-          command: buildozer android debug
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE":/home/user/hostcwd \
+            ghcr.io/kivy/buildozer@sha256:92860ae3822fd533b90ab11f7c2272859980d34b791b1454a09a90e9849a5c7a \
+            android debug
 
       - name: Enviar APK pronto
         uses: actions/upload-artifact@v4
