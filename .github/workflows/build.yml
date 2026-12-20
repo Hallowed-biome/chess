@@ -15,8 +15,22 @@ jobs:
         run: |
           docker run --rm \
             --volume "$GITHUB_WORKSPACE":/home/user/hostcwd \
+            --entrypoint /bin/bash \
             ghcr.io/kivy/buildozer@sha256:92860ae3822fd533b90ab11f7c2272859980d34b791b1454a09a90e9849a5c7a \
-            android debug
+            -c 'set -eu
+              export HOME=/home/user
+              sdk_root="$HOME/.buildozer/android/platform/android-sdk"
+              mkdir -p "$sdk_root/tools" /tmp/android-sdk-tools
+              python3 -c "from urllib.request import urlretrieve; urlretrieve('https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip', '/tmp/android-sdk-tools.zip')"
+              unzip -q /tmp/android-sdk-tools.zip -d /tmp/android-sdk-tools
+              cp -R /tmp/android-sdk-tools/cmdline-tools/. "$sdk_root/tools/"
+              sdkmanager="$sdk_root/tools/bin/sdkmanager"
+              yes | "$sdkmanager" --sdk_root="$sdk_root" --licenses
+              "$sdkmanager" --sdk_root="$sdk_root" \
+                "platform-tools" \
+                "build-tools;35.0.0" \
+                "platforms;android-33"
+              "$HOME/.venv/bin/buildozer" android debug'
 
       - name: Enviar APK pronto
         uses: actions/upload-artifact@v4
